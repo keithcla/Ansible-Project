@@ -1,0 +1,17 @@
+- hosts: switches
+  tasks:
+    - name: Create VLANs
+      ios_vlans:
+        config:
+          - vlan_id: 10
+            name: Printer
+          - vlan_id: 20
+            name: Camera
+          - vlan_id: 30
+            name: Guest
+
+    - name: Save to startup-config
+      ios_config:
+        save_when: modified
+
+        

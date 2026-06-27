@@ -1,0 +1,22 @@
+- name: Configure BGP
+  hosts: BGP_Routers
+  gather_facts: false
+
+  tasks:
+    - name: Configure BGP router
+      cisco.ios.ios_config:
+        lines:
+          - bgp log-neighbor-changes
+          - no bgp default ipv4-unicast
+          - no bgp default route-target filter
+          - neighbor {{ neighbor }} remote-as {{ bgp_asn }}
+        parents: router bgp {{ bgp_asn }}
+
+    - name: Configure BGP address family
+      cisco.ios.ios_config:
+        lines:
+          - neighbor {{ neighbor }} activate
+          - network {{ advertise_prefix | ansible.utils.ipaddr('network') }} mask {{ advertise_prefix | ansible.utils.ipaddr('netmask') }}
+        parents:
+          - router bgp {{ bgp_asn }}
+          - address-family ipv4
